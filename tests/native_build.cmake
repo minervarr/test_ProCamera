@@ -7,7 +7,7 @@ foreach(v SRC_DIR BIN_DIR NDK CMAKE_BIN VK_CANVAS_DIR FONT_ENGINE_DIR VKC_DIR)
   endif()
 endforeach()
 file(REMOVE_RECURSE "${BIN_DIR}")
-execute_process(COMMAND "${CMAKE_BIN}/cmake" -S "${SRC_DIR}/camera/src/main/cpp" -B "${BIN_DIR}" -G Ninja
+execute_process(COMMAND "${CMAKE_BIN}/cmake" -S "${SRC_DIR}/camera/src/main/cpp"  # SRC_DIR = src_android_ProCamera -B "${BIN_DIR}" -G Ninja
     -DCMAKE_MAKE_PROGRAM=${CMAKE_BIN}/ninja -DCMAKE_BUILD_TYPE=Debug
     -DCMAKE_TOOLCHAIN_FILE=${NDK}/build/cmake/android.toolchain.cmake
     -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 -DANDROID_STL=c++_shared -DANDROID_NDK=${NDK}

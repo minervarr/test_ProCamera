@@ -1,5 +1,5 @@
 # test_ProCamera: checks of the CameraWithoutBlood repository (Android camera app/library).
-# The program lives in a SIBLING repository (src_ProCamera, with its submodules initialised:
+# The program lives in a SIBLING repository (src_ProCamera, essential C++) and its Android assembly in src_android_ProCamera (Gradle, Java, NDK CMake; src_ProCamera as submodule); submodules initialised:
 # git submodule update --init --recursive) and the documentation in doc_ProCamera.
 # The original repository had NO tests and NO CMakeLists that runs on the host. The tests registered here are NEW:
 #   cwb_static_check            python syntax of the tools, .gitmodules layout (audio_engine = src_AudioEngine), no secrets / absolute paths
@@ -18,7 +18,11 @@ set(CWB_DOC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../doc_ProCamera" CACHE PATH
     "Path of the CameraWithoutBlood documentation repository (doc_ProCamera)")
 get_filename_component(CWB_SRC_DIR "${CWB_SRC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 get_filename_component(CWB_DOC_DIR "${CWB_DOC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
-if(NOT EXISTS "${CWB_SRC_DIR}/camera/src/main/cpp/CMakeLists.txt")
+# Android platform repo (Gradle, Java, NDK assembly of libcamera_recorder.so; contains src_ProCamera as a submodule)
+set(CWB_PLATFORM_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src_android_ProCamera" CACHE PATH
+    "Path of the Android platform repository (src_android_ProCamera)")
+get_filename_component(CWB_PLATFORM_DIR "${CWB_PLATFORM_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
+if(NOT EXISTS "${CWB_SRC_DIR}/CMakeLists.txt")
   message(FATAL_ERROR
     "test_ProCamera: the program (src_ProCamera) was not found at '${CWB_SRC_DIR}'.\n"
     "Clone/place src_ProCamera next to test_ProCamera, or pass -DCWB_SRC_DIR=/path/to/src_ProCamera.")
@@ -38,7 +42,7 @@ enable_testing()
 
 add_test(NAME cwb_static_check
          COMMAND ${Python3_EXECUTABLE} -B -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/static_check.py
-                 "${CWB_SRC_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}")
+                 "${CWB_SRC_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}" "${CWB_PLATFORM_DIR}")
 
 # ---- native cross-build (Android NDK) ----
 set(CWB_NDK "" CACHE PATH "Android NDK root (default: \$ANDROID_NDK_HOME or <sdk>/ndk/29.0.14206865)")
@@ -61,7 +65,7 @@ if(CWB_NDK AND CWB_SDK_CMAKE_BIN)
   add_test(NAME cwb_native_arm64_build
            COMMAND ${Python3_EXECUTABLE} -B -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/native_build_gate.py
                    "${CWB_SRC_DIR}" ${CMAKE_COMMAND}
-                   -DSRC_DIR=${CWB_SRC_DIR} -DBIN_DIR=${CMAKE_BINARY_DIR}/native_arm64
+                   -DSRC_DIR=${CWB_PLATFORM_DIR} -DBIN_DIR=${CMAKE_BINARY_DIR}/native_arm64
                    -DNDK=${CWB_NDK} -DCMAKE_BIN=${CWB_SDK_CMAKE_BIN}
                    -DVK_CANVAS_DIR=${CWB_VK_CANVAS_DIR} -DFONT_ENGINE_DIR=${CWB_FONT_ENGINE_DIR} -DVKC_DIR=${CWB_VKC_DIR}
                    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/native_build.cmake)
@@ -81,7 +85,7 @@ endif()
 if(CWB_GRADLE AND _sdk)
   add_test(NAME cwb_gradle_java_compile
            COMMAND ${CMAKE_COMMAND} -E env ANDROID_HOME=${_sdk}
-                   "${CWB_GRADLE}" --offline --rerun-tasks -q -p ${CWB_SRC_DIR} -PvkCanvasDir=${CWB_VK_CANVAS_DIR}
+                   "${CWB_GRADLE}" --offline --rerun-tasks -q -p ${CWB_PLATFORM_DIR} -PvkCanvasDir=${CWB_VK_CANVAS_DIR}
                    :camera:compileDebugJavaWithJavac :demo:compileDebugJavaWithJavac :engine-audio:compileDebugJavaWithJavac)
   set_tests_properties(cwb_gradle_java_compile PROPERTIES TIMEOUT 1800)
 else()
