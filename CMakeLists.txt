@@ -33,9 +33,9 @@ endif()
 
 # Engines the app builds against (default: siblings of the source repo, as in src_'s CMakeLists)
 get_filename_component(_cwb_parent "${CWB_SRC_DIR}/.." ABSOLUTE)
-set(CWB_VK_CANVAS_DIR   "${_cwb_parent}/src_VkCanvasLbLaw"   CACHE PATH "src_VkCanvasLbLaw checkout")
+set(CWB_VK_CANVAS_DIR   "${_cwb_parent}/src_VulkanCanvas"   CACHE PATH "src_VulkanCanvas checkout")
 set(CWB_FONT_ENGINE_DIR "${_cwb_parent}/src_VulkanFontEngine" CACHE PATH "src_VulkanFontEngine checkout")
-set(CWB_VKC_DIR         "${_cwb_parent}/src_VkCompute"        CACHE PATH "src_VkCompute checkout")
+set(CWB_VKC_DIR         "${_cwb_parent}/src_VulkanCompute"        CACHE PATH "src_VulkanCompute checkout")
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 enable_testing()
