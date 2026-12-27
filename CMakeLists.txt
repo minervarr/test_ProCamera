@@ -64,7 +64,7 @@ endif()
 if(CWB_NDK AND CWB_SDK_CMAKE_BIN)
   add_test(NAME cwb_native_arm64_build
            COMMAND ${Python3_EXECUTABLE} -B -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/native_build_gate.py
-                   "${CWB_SRC_DIR}" ${CMAKE_COMMAND}
+                   "${CWB_PLATFORM_DIR}" ${CMAKE_COMMAND}
                    -DSRC_DIR=${CWB_PLATFORM_DIR} -DBIN_DIR=${CMAKE_BINARY_DIR}/native_arm64
                    -DNDK=${CWB_NDK} -DCMAKE_BIN=${CWB_SDK_CMAKE_BIN}
                    -DVK_CANVAS_DIR=${CWB_VK_CANVAS_DIR} -DFONT_ENGINE_DIR=${CWB_FONT_ENGINE_DIR} -DVKC_DIR=${CWB_VKC_DIR}

@@ -2,7 +2,7 @@
 """Static smoke checks of src_ProCamera.
 usage: static_check.py <src_dir> <test_dir> [<platform_dir>]
  - python syntax (ast) of the tools/*.py of src_ and of tools/df_validate.py of test_
- - .gitmodules: libs/firstparty/src_AudioEngine is the shared engine src_AudioEngine (folder named like its repo); no other engine nested
+ - platform .gitmodules: libs/firstparty/src_AudioEngine is the shared engine src_AudioEngine (folder named like its repo); no other engine nested
  - src_ has none of the per-platform files (Gradle, Java, scripts, manifests, nested core/); the platform repo (if given) holds src_ProCamera as a submodule
  - no secret files / passwords in clear / absolute home paths in the versioned part of src_ (submodule checkouts under libs/ are skipped)"""
 import ast, pathlib, re, sys
@@ -19,7 +19,7 @@ for f in pys:
         bad.append(f"{f}: {e}")
 
 gm = (src / ".gitmodules").read_text()
-if not re.search(r'path = libs/firstparty/src_AudioEngine\s+url = https://github.com/minervarr/src_AudioEngine\.git', gm):
+if not re.search(r'path = libs/firstparty/src_AudioEngine\s+url = https://github.com/minervarr/src_AudioEngine\.git', (plat / ".gitmodules").read_text()):
     bad.append(".gitmodules: libs/firstparty/src_AudioEngine must point to src_AudioEngine.git")
 for forbidden in ("minervarr/audio_engine", "archive_engine", "vk_canvas", "Vk_Canvas_Lb_LAW"):
     if forbidden in gm:
